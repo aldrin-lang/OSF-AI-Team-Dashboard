@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
+import { OPEN_VIEW } from "@/lib/open-view";
 
 function env(name: string): string {
   const v = process.env[name];
@@ -11,6 +12,15 @@ function env(name: string): string {
 /** Supabase client bound to the current request's auth cookies (RLS enforced). */
 export async function getServerSupabase() {
   const cookieStore = await cookies();
+  const client = cookieClient(cookieStore);
+  // Open view: no login cookie -> read with the service client (guest is view-only, writes blocked in proxy).
+  if (OPEN_VIEW && !cookieStore.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"))) {
+    return getAdminSupabase() as unknown as typeof client;
+  }
+  return client;
+}
+
+function cookieClient(cookieStore: Awaited<ReturnType<typeof cookies>>) {
   return createServerClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), {
     cookies: {
       getAll() {

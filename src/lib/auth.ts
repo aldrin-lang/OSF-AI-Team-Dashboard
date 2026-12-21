@@ -3,6 +3,9 @@ import { cache } from "react";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { AREAS, homeFor, isArea, type Area } from "@/lib/areas";
 import type { Profile, UserRole } from "@/lib/types";
+import { OPEN_VIEW, GUEST_ID } from "@/lib/open-view";
+
+const GUEST: Profile = { id: GUEST_ID, full_name: "Guest (view only)", email: "", role: "admin", active: true, created_at: "2026-12-18T00:00:00Z" };
 
 /** Current auth user + profile row, or null. Memoised per request. */
 export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
@@ -11,7 +14,7 @@ export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
   // no network round-trip to the auth server on every page load.
   const { data, error } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;
-  if (error || !userId) return null;
+  if (error || !userId) return OPEN_VIEW ? GUEST : null;
 
   const { data: profile } = await supabase
     .from("profiles")

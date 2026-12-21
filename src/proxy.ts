@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { OPEN_VIEW } from "@/lib/open-view";
 
 // Next.js 16: this file is `proxy.ts` (formerly `middleware.ts`); runtime is nodejs.
 // /api/cron, /api/webhooks, /api/health and /api/sync are called by Vercel Cron, GHL, uptime
@@ -47,6 +48,15 @@ export async function proxy(request: NextRequest) {
   const isPublic = PUBLIC_PATHS.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`),
   );
+
+  // Open view: guests can look but not change anything.
+  if (OPEN_VIEW && !user && !isPublic) {
+    const writes = request.method !== "GET" && request.method !== "HEAD";
+    if (writes || request.headers.has("next-action")) {
+      return new NextResponse("View only — sign in to make changes.", { status: 403 });
+    }
+    return response;
+  }
 
   if (!user && !isPublic) {
     const loginUrl = request.nextUrl.clone();
