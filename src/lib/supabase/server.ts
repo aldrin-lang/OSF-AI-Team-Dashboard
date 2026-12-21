@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
-import { OPEN_VIEW } from "@/lib/open-view";
+import { OPEN_VIEW, VIEW_COOKIE, hasViewPass } from "@/lib/open-view";
 
 function env(name: string): string {
   const v = process.env[name];
@@ -13,8 +13,8 @@ function env(name: string): string {
 export async function getServerSupabase() {
   const cookieStore = await cookies();
   const client = cookieClient(cookieStore);
-  // Open view: no login cookie -> read with the service client (guest is view-only, writes blocked in proxy).
-  if (OPEN_VIEW && !cookieStore.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"))) {
+  // View pass, no login cookie -> read with the service client (guest is view-only, writes blocked in proxy).
+  if (OPEN_VIEW && hasViewPass(cookieStore.get(VIEW_COOKIE)?.value) && !cookieStore.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"))) {
     return getAdminSupabase() as unknown as typeof client;
   }
   return client;
