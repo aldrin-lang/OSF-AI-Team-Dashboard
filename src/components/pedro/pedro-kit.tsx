@@ -157,19 +157,19 @@ export function ListDetail<T>({
   header?: (x: T, i: number) => React.ReactNode;
 }) {
   const [pick, setPick] = useState<string | null>(null);
+  const [limit, setLimit] = useState(100); // long lists (Win-back has 1,000+) show 100 at a time
   const current = items.find((x) => idOf(x) === pick) ?? items[0];
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <div className="max-h-[calc(100vh-300px)] min-h-[300px] space-y-2 overflow-y-auto pr-1">
         {!items.length && <p className="rounded-[14px] border border-dashed border-line p-6 text-center text-[13.5px] text-ink-faint">{empty}</p>}
-        {items.map((x, i) => {
+        {items.slice(0, limit).map((x, i) => {
           const on = current && idOf(x) === idOf(current);
           return (
             <div key={idOf(x)}>
               {header?.(x, i)}
               <motion.button
-                layout="position"
-                initial={{ opacity: 0, y: 6 }}
+                                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ ...SPRING, delay: Math.min(i, 12) * 0.015 }}
                 onClick={() => setPick(idOf(x))}
@@ -183,6 +183,11 @@ export function ListDetail<T>({
             </div>
           );
         })}
+        {items.length > limit && (
+          <button onClick={() => setLimit((n) => n + 100)} className="w-full rounded-[12px] bg-fill py-2.5 text-[13px] font-semibold text-brand-600 transition hover:bg-brand-50">
+            Show more · {items.length - limit} left
+          </button>
+        )}
       </div>
       <div className="min-h-[300px]">
         <AnimatePresence mode="wait">
