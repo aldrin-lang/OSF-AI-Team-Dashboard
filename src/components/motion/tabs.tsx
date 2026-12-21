@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
 
 export type TabItem = { key: string; href: string; label: React.ReactNode };
 
-const SPRING = { type: "spring" as const, stiffness: 500, damping: 40, mass: 0.8 };
+// Pedro's spring: quick with a small bounce at the end
+const SPRING = { type: "spring" as const, stiffness: 420, damping: 28, mass: 0.8 };
 
 /**
  * Page tabs whose highlight slides to the one you click straight away,
@@ -51,7 +52,7 @@ export function Tabs({
                 on ? "text-white" : "bg-fill text-ink-muted hover:text-ink",
               )}
             >
-              {on && <motion.span layoutId={`pill-${id}`} transition={SPRING} className="absolute inset-0 rounded-full bg-brand-500 shadow-[0_6px_16px_-8px_rgba(43,127,255,0.7)]" />}
+              {on && <motion.span layoutId={`pill-${id}`} transition={SPRING} className="absolute inset-0 rounded-full bg-gradient-to-r from-brand-400 to-brand-600 shadow-[0_6px_16px_-8px_rgba(29,78,216,0.6)]" />}
               <span className="relative">{t.label}</span>
             </Link>
           );
@@ -61,7 +62,7 @@ export function Tabs({
   }
 
   return (
-    <div className={cn("flex gap-2 overflow-x-auto border-b border-line text-sm", className)}>
+    <div className={cn("flex items-end gap-0.5 overflow-x-auto border-b border-line text-sm", className)}>
       {items.map((t) => {
         const on = t.key === picked;
         return (
@@ -71,8 +72,8 @@ export function Tabs({
             onClick={() => setPicked(t.key)}
             aria-current={on ? "page" : undefined}
             className={cn(
-              "relative whitespace-nowrap px-3 py-2 font-medium transition-colors duration-200",
-              on ? "text-ink" : "text-ink-faint hover:text-ink-muted",
+              "relative h-10 whitespace-nowrap px-3.5 font-semibold transition-colors duration-300",
+              on ? "font-bold text-brand-600" : "text-ink-muted hover:text-ink",
             )}
           >
             {t.label}
@@ -80,7 +81,7 @@ export function Tabs({
               <motion.span
                 layoutId={`line-${id}`}
                 transition={SPRING}
-                className="absolute inset-x-1 -bottom-px h-0.5 rounded-full bg-brand-500"
+                className="absolute inset-x-1 -bottom-px h-[2.5px] rounded-sm bg-brand-600"
               />
             )}
           </Link>

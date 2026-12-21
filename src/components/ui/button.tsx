@@ -6,7 +6,7 @@ type Size = "sm" | "md" | "icon";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-gradient-to-b from-brand-400 to-brand-600 text-white shadow-[0_1px_0_0_rgba(255,255,255,0.35)_inset,0_8px_20px_-6px_rgba(43,127,255,0.5)] hover:from-brand-500 hover:to-brand-700 hover:shadow-[0_10px_26px_-6px_rgba(43,127,255,0.6)] disabled:opacity-50",
+    "bg-brand-600 font-bold text-white shadow-[0_6px_16px_-8px_rgba(29,78,216,0.55)] hover:bg-brand-700 disabled:opacity-50",
   secondary:
     "border border-line bg-surface text-ink shadow-sm hover:bg-fill",
   outline: "border border-line-strong bg-transparent text-ink hover:bg-fill",
@@ -32,7 +32,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     <button
       ref={ref}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-200 ease-[cubic-bezier(.22,1,.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed active:scale-[0.97] active:duration-75",
+        "inline-flex items-center justify-center gap-2 rounded-[10px] font-semibold transition-all duration-200 ease-[cubic-bezier(.34,1.36,.64,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed active:scale-[0.97] active:duration-75",
         VARIANTS[variant],
         SIZES[size],
         className,

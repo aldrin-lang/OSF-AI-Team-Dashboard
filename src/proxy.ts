@@ -55,7 +55,9 @@ export async function proxy(request: NextRequest) {
   const guest = OPEN_VIEW && !user && hasViewPass(request.cookies.get(VIEW_COOKIE)?.value);
   if (guest && !isPublic) {
     const writes = request.method !== "GET" && request.method !== "HEAD";
-    if (writes || request.headers.has("next-action")) {
+    // Ask Pedro is the one POST a guest may make: it's read-only (see lib/server/pedro.ts).
+    const askPedro = pathname === "/api/pedro" && request.method === "POST" && !request.headers.has("next-action");
+    if ((writes && !askPedro) || request.headers.has("next-action")) {
       return new NextResponse("View only — sign in to make changes.", { status: 403 });
     }
     return response;

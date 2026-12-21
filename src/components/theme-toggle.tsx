@@ -11,9 +11,10 @@ const LABEL: Record<Mode, string> = { light: "Light mode", dark: "Dark mode", sy
 function read(): Mode {
   try {
     const v = localStorage.getItem(KEY);
-    return v === "light" || v === "dark" ? v : "system";
+    // Pedro look: light unless someone picks dark or "match my device"
+    return v === "light" || v === "dark" || v === "system" ? v : "light";
   } catch {
-    return "system";
+    return "light";
   }
 }
 
@@ -47,8 +48,7 @@ export function ThemeToggle() {
   const cycle = () => {
     const next = NEXT[mode];
     try {
-      if (next === "system") localStorage.removeItem(KEY);
-      else localStorage.setItem(KEY, next);
+      localStorage.setItem(KEY, next); // "system" is saved too: no value now means light
     } catch {}
     apply(next);
     window.dispatchEvent(new Event(EVENT));

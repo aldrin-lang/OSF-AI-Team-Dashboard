@@ -123,7 +123,7 @@ function fieldsDoc(kind: "filters" | "editable"): string {
   }).join(". ");
 }
 
-const TOOLS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
+export const TOOLS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
   {
     type: "function",
     function: {
@@ -682,7 +682,7 @@ const TOOLS: OpenAI.Chat.Completions.ChatCompletionTool[] = [
 ];
 
 /** `say` = a ready one-sentence spoken reply, so simple questions skip a second AI round. */
-type ToolOut = { data: unknown; actions?: SourciAction[]; say?: string };
+export type ToolOut = { data: unknown; actions?: SourciAction[]; say?: string };
 const clean = (v: unknown, n = 200) => String(v ?? "").replace(/[%,()*]/g, " ").trim().slice(0, n);
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 /** Small variety so Donna doesn't sound like a recording. */
@@ -691,7 +691,7 @@ const NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight
 const num = (n: number) => (n >= 0 && n < NUM.length ? NUM[n] : String(n));
 const firstName = (s: string | null | undefined) => (s ?? "").trim().split(/\s+/)[0] || "";
 
-async function runTool(name: string, args: Record<string, unknown>, areas: Area[], user = "", meId = "", svc: Service = "all"): Promise<ToolOut> {
+export async function runTool(name: string, args: Record<string, unknown>, areas: Area[], user = "", meId = "", svc: Service = "all"): Promise<ToolOut> {
   const hi = user ? pick([`${user}, `, "", ""]) : "";
   const db = await getServerSupabase();
   const need = (a: Area) => {

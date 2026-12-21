@@ -8,7 +8,7 @@ import { RealtimeSync } from "@/components/realtime-sync";
 import { MotionProvider } from "@/components/motion-provider";
 import { Logo, LogoWordmark } from "@/components/logo";
 import { CommandPalette } from "@/components/command-palette";
-import { Sourci } from "@/components/sourci";
+import { AskPedro } from "@/components/ask-pedro";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SidebarToggle } from "@/components/sidebar-toggle";
 import { getService } from "@/lib/server/service";
@@ -17,6 +17,7 @@ import { buildMenu } from "@/lib/departments";
 import { DeptTabs } from "@/components/dept-tabs";
 import { initials } from "@/lib/utils";
 import { signOut } from "@/app/login/actions";
+import { GUEST_ID } from "@/lib/open-view";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const profile = await requireProfile();
@@ -35,12 +36,11 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-screen" data-service={service}>
       <RealtimeSync />
-      <aside className="side-rail glass sticky! top-3 z-30 m-3 mr-0 hidden h-[calc(100vh-1.5rem)] w-64 shrink-0 flex-col overflow-hidden rounded-3xl transition-[width] duration-200 collapsed:w-[72px] md:flex">
+      <aside className="side-rail sticky top-0 z-30 hidden h-screen w-[264px] shrink-0 flex-col overflow-hidden border-r border-line bg-surface transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] collapsed:w-[72px] md:flex dark:glass">
         <div className="relative flex h-16 items-center justify-between gap-2 border-b border-line pl-5 pr-3 collapsed:flex-col collapsed:justify-center collapsed:gap-0 collapsed:px-0">
           <LogoWordmark className="collapsed:hidden" />
           <Logo size={24} className="hidden collapsed:block" />
           <SidebarToggle />
-          <span className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent-500/50 to-transparent" />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-12 pt-4">
           <AppNav isManager={hasRole(profile, "manager")} menu={menu} service={service} />
@@ -48,8 +48,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="glass sticky! top-3 z-40 mx-3 mt-3 flex h-16 items-center justify-between rounded-2xl px-4 md:px-6">
-          <span className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent-500/40 to-transparent" />
+        <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-line bg-surface/90 px-4 backdrop-blur md:px-8">
           <div className="flex items-center gap-1 md:hidden">
             <MobileNav isManager={hasRole(profile, "manager")} menu={menu} service={service} />
             <Logo size={24} />
@@ -72,8 +71,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
               ) : null}
             </Link>
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-xs font-semibold text-white ring-1 ring-inset ring-white/40 shadow-[0_6px_16px_-8px_rgba(43,127,255,0.6)]">
-                {initials(profile.full_name || profile.email)}
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-600">
+                {profile.id === GUEST_ID ? "G" : initials(profile.full_name || profile.email)}
               </span>
               <div className="hidden text-right leading-tight sm:block">
                 <p className="text-xs font-semibold text-ink">
@@ -90,11 +89,11 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           </div>
         </header>
 
-        <main className="page-enter glass-panel m-3 flex-1 rounded-[28px] px-4 py-6 md:px-8 md:py-8">
+        <main className="page-enter flex-1 px-4 py-6 md:px-8 md:py-7">
           <DeptTabs menu={menu} />
           <MotionProvider>{children}</MotionProvider>
         </main>
-        {profile.role === "admin" && <Sourci />}
+        <AskPedro firstName={profile.id === GUEST_ID ? "there" : (profile.full_name || "there").split(" ")[0]} />
       </div>
     </div>
   );
