@@ -16,13 +16,16 @@ function safeEqual(a: string, b: string) {
 }
 
 export async function POST(request: Request) {
-  const secret = process.env.GHL_WEBHOOK_SECRET;
-  if (!secret) {
+  // GHL_WEBHOOK_SECRET = GHL workflows; N8N_LEAD_SECRET = n8n "OSF #1C" (own secret, 21 Dec 2026).
+  const secrets = [process.env.GHL_WEBHOOK_SECRET, process.env.N8N_LEAD_SECRET].filter(
+    (s): s is string => !!s && s.length >= 16,
+  );
+  if (!secrets.length) {
     return NextResponse.json({ error: "webhook not configured" }, { status: 503 });
   }
   const provided =
     request.headers.get("x-webhook-secret") ?? new URL(request.url).searchParams.get("key") ?? "";
-  if (!provided || !safeEqual(provided, secret)) {
+  if (!provided || !secrets.some((s) => safeEqual(provided, s))) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
