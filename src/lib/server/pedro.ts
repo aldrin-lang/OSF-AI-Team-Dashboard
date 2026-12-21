@@ -59,6 +59,25 @@ ${service === "all" ? "They're viewing both services (VA outsourcing and AI rece
 The user is on page: ${path}. Today's date (Ireland) is ${dublinDate()}.`;
 }
 
+/** Pedro can't act here, so drop offers like "Shall I send the reminders?" from on-screen lists. */
+const OFFER = /^(shall i|should i|want me to|do you want me to|can i)\b/i;
+function readOnlyActions(actions: SourciAction[]): SourciAction[] {
+  return actions
+    .filter((a) => a.type !== "confirm" && a.type !== "remember" && a.type !== "forget" && a.type !== "done")
+    .map((a) =>
+      a.type === "dashboard" && a.dashboard.list
+        ? {
+            ...a,
+            dashboard: {
+              ...a.dashboard,
+              title: a.dashboard.title.replace(/^Here's what I'd do next$/i, "What needs attention"),
+              list: { ...a.dashboard.list, items: a.dashboard.list.items.map((it) => (it.detail && OFFER.test(it.detail.trim()) ? { ...it, detail: undefined } : it)) },
+            },
+          }
+        : a,
+    );
+}
+
 const textOf = (content: Anthropic.Beta.BetaContentBlock[]) =>
   content
     .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
@@ -93,12 +112,12 @@ export async function askPedro(input: { text: string; path: string; history: Sou
     });
 
     if (res.stop_reason === "refusal") {
-      return { reply: "Sorry, I can't help with that one. Ask me about leads, clients, VAs, payments or the team's numbers.", actions };
+      return { reply: "Sorry, I can't help with that one. Ask me about leads, clients, VAs, payments or the team's numbers.", actions: readOnlyActions(actions) };
     }
     const calls = res.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
     if (!calls.length || res.stop_reason !== "tool_use") {
       console.info(`[pedro] answered in ${Date.now() - t0}ms (${round + 1} rounds), tools: ${used.join(", ") || "none"}`);
-      return { reply: textOf(res.content) || "Done.", actions: actions.filter((a) => a.type !== "confirm" && a.type !== "remember" && a.type !== "forget") };
+      return { reply: textOf(res.content) || "Done.", actions: readOnlyActions(actions) };
     }
 
     // keep Claude's turn exactly as sent back (thinking blocks included)
@@ -124,5 +143,5 @@ export async function askPedro(input: { text: string; path: string; history: Sou
       })),
     });
   }
-  return { reply: "Sorry, that took too many steps. Could you ask it a simpler way?", actions };
+  return { reply: "Sorry, that took too many steps. Could you ask it a simpler way?", actions: readOnlyActions(actions) };
 }
