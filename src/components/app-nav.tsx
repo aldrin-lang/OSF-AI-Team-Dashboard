@@ -16,6 +16,12 @@ import {
   Mic,
   Wallet,
   Sheet as SheetIcon,
+  Building2,
+  Target,
+  HeartHandshake,
+  GraduationCap,
+  RotateCcw,
+  FileText,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { findActive, type DepartmentKey, type DeptMenu } from "@/lib/departments";
@@ -33,6 +39,16 @@ const ICON: Record<DepartmentKey, typeof Users> = {
   "va-managers": Users,
   accounts: Wallet,
 };
+
+// 21 Dec 2026: Pedro's tabs (read-only), same order as the Pedro app
+const PEDRO_MENU: [string, string, typeof Users][] = [
+  ["/pedro/office", "Office", Building2],
+  ["/pedro/leads", "Leads & confirm calls", Target],
+  ["/pedro/courtesy", "Courtesy calls", HeartHandshake],
+  ["/pedro/interviews", "Initial interviews", GraduationCap],
+  ["/pedro/winback", "Win-back", RotateCcw],
+  ["/pedro/guides", "Guidelines & Top 5", FileText],
+];
 
 function itemClass(active: boolean) {
   return cn(
@@ -99,6 +115,15 @@ export function AppNav({ isManager, menu, service }: { isManager: boolean; menu:
               icon={ICON[d.key]}
               active={activeDept === d.key}
             />
+          ))}
+        </div>
+
+        <p className="px-3 pb-2 pt-5 text-[11px] font-bold uppercase tracking-[.07em] text-ink-faint collapsed:mx-2 collapsed:mb-3 collapsed:mt-4 collapsed:h-px collapsed:overflow-hidden collapsed:bg-line collapsed:p-0 collapsed:text-transparent">
+          Pedro
+        </p>
+        <div className="flex flex-col gap-1">
+          {PEDRO_MENU.map(([href, label, icon]) => (
+            <NavLink key={href} href={href} label={label} icon={icon} active={pathname.startsWith(href)} />
           ))}
         </div>
 
